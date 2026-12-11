@@ -1,0 +1,37 @@
+SCRATCH + MICRO:BIT POR CABLE USB (sin Bluetooth)
+=================================================
+
+Sirve para usar la extension "micro:bit" de Scratch en ordenadores SIN Bluetooth.
+No se instala nada y no pide administrador. Vale para micro:bit V1 y V2.
+
+Ficheros:
+  - scratch-cable-microbit.hex  -> el programa que va DENTRO de la micro:bit (V1 y V2)
+    (scratch-cable-microbit-V2.hex es lo mismo solo para V2, por si el otro diera FAIL.TXT)
+  - ScratchCable.exe            -> el programa que va en el ORDENADOR
+
+
+1) PREPARAR LA MICRO:BIT (una sola vez por placa)
+   - Conectala por USB. Aparece una unidad llamada MICROBIT.
+   - Arrastra scratch-cable-microbit.hex a esa unidad.
+   - Parpadea la luz de atras unos segundos. Al acabar sale un "check" en la pantalla.
+   (Si la placa tenia el hex oficial de Scratch para Bluetooth, este lo sustituye.
+    Para volver al Bluetooth, graba otra vez el hex oficial.)
+
+2) CADA VEZ QUE SE USE
+   - Conecta la micro:bit por USB.
+   - Abre ScratchCable.exe y deja la ventana abierta (se puede minimizar).
+   - Abre Scratch (el de escritorio o scratch.mit.edu en el navegador).
+   - Anade la extension micro:bit y pulsa "Conectar".
+     Sale "micro:bit por cable (COMx)" -> pulsa Conectar.
+
+PROBLEMAS
+   - Si va lento o se desconecta: ScratchCable guarda todo en ScratchCable-log.txt,
+     junto al .exe (o en la carpeta temporal si ahi no puede). Envia ese fichero.
+   - "El puerto 20111 ya esta en uso": hay abierto Scratch Link (el del Bluetooth)
+     u otro ScratchCable. Cierralo (icono junto al reloj -> Salir) y abre ScratchCable otra vez.
+   - Windows avisa "Windows protegio su PC" (pasa si el .exe se descarga de Internet):
+     "Mas informacion" -> "Ejecutar de todas formas". Copiandolo con un pendrive no suele salir.
+   - "No manda datos": la placa no tiene scratch-cable-microbit.hex. Grabalo (paso 1).
+   - No sale ninguna micro:bit: prueba otro cable (algunos solo cargan y no pasan datos)
+     u otro puerto USB.
+   - Solo un programa puede usar la placa a la vez: cierra MakeCode u otras pestanas de Scratch.

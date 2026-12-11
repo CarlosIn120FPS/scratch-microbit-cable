@@ -1,0 +1,6 @@
+node_modules/
+# Binarios: se publican en GitHub Releases, no en el repo
+dist/*.exe
+dist/*.hex
+*.zip
+ScratchCable-log*.txt
