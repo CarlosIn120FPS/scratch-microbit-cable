@@ -32,6 +32,10 @@ sealed class ConexionPlaca
     const int SilencioMs = 3000;
     const int GraciaMs = 30000;
     const int ReintentoMs = 1000;
+    const int PausaTrasCierreMs = 200;
+    const int EsperaMuestraReaperturaMs = 2300;
+    const int LimiteLineasPorMinuto = 3;
+    const int LimiteBytesLinea = 160;
     const int MaxOrdenes = 4;
     static readonly object reservasLock = new object();
     static readonly Dictionary<string, ConexionPlaca> reservas = new Dictionary<string, ConexionPlaca>(StringComparer.OrdinalIgnoreCase);
@@ -43,6 +47,7 @@ sealed class ConexionPlaca
     readonly object puertoLock = new object();
     readonly object colaLock = new object();
     readonly Queue<Orden> ordenes = new Queue<Orden>(MaxOrdenes);
+    readonly Queue<long> lineasRegistradas = new Queue<long>(LimiteLineasPorMinuto);
     readonly ManualResetEventSlim cancelada = new ManualResetEventSlim();
     readonly ManualResetEventSlim aperturaLista = new ManualResetEventSlim();
     readonly ManualResetEventSlim puertoLiberado = new ManualResetEventSlim();
@@ -50,7 +55,7 @@ sealed class ConexionPlaca
     Thread lector, escritor, notificador;
     string errorApertura;
     SerialPort serie;
-    bool reabrir;
+    bool reabrir, recibioMuestra, avisoFirmware;
     long ultimoValido;
     long inicioGracia = -1;
     volatile byte[] ultimo = new byte[10];
@@ -101,8 +106,11 @@ sealed class ConexionPlaca
                 return null;
             }
         }
-        // Una reconexión inmediata puede llegar antes de que el lector de TCP vea el cierre.
-        if (!anterior.cancelada.Wait(350) || !anterior.puertoLiberado.Wait(1450))
+        // Dar tiempo a que venza un envío bloqueado y se cierre el COM.
+        const int plazo = Sesion.PlazoRedMs + 400;
+        Stopwatch espera = Stopwatch.StartNew();
+        if (!anterior.cancelada.Wait(plazo) ||
+            !anterior.puertoLiberado.Wait(Math.Max(0, plazo - (int)espera.ElapsedMilliseconds)))
             return "El puerto " + puerto + " sigue en uso.";
         lock (reservasLock)
         {
@@ -200,9 +208,14 @@ sealed class ConexionPlaca
         }
         finally
         {
-            // Al cancelar ya no entran más órdenes en esta generación.
-            while (ordenes.Count != 0)
-                RegistrarOrden(ordenes.Dequeue(), "conexión cancelada antes de escribir", false);
+            Orden[] pendientes;
+            lock (colaLock)
+            {
+                pendientes = ordenes.ToArray();
+                ordenes.Clear();
+            }
+            foreach (Orden pendiente in pendientes)
+                RegistrarOrden(pendiente, "conexión cancelada antes de escribir", false);
         }
     }
 
@@ -253,9 +266,8 @@ sealed class ConexionPlaca
                     try { s = AbrirPuerto(); }
                     catch (UnauthorizedAccessException)
                     {
-                        if (!primera) throw;
                         // Windows puede tardar un instante en liberar un COM recién cerrado.
-                        detalle("Reintento de apertura inicial de " + puerto + " tras acceso denegado.");
+                        detalle("Reintento de apertura de " + puerto + " tras acceso denegado.");
                         if (cancelada.Wait(180)) break;
                         s = AbrirPuerto();
                     }
@@ -285,7 +297,8 @@ sealed class ConexionPlaca
                     Liberar(s);
                 }
                 primera = false;
-                int espera = Math.Max(0, ReintentoMs - (int)(reloj.ElapsedMilliseconds - intento));
+                int espera = Math.Max(s == null ? 0 : PausaTrasCierreMs,
+                    ReintentoMs - (int)(reloj.ElapsedMilliseconds - intento));
                 if (cancelada.Wait(espera)) break;
             }
         }
@@ -305,9 +318,9 @@ sealed class ConexionPlaca
     void LeerMuestras(SerialPort s, bool probando)
     {
         byte[] bloque = new byte[256];
-        byte[] linea = new byte[22];
+        byte[] linea = new byte[LimiteBytesLinea];
         int longitud = 0;
-        long plazoPrueba = reloj.ElapsedMilliseconds + ReintentoMs;
+        long plazoPrueba = reloj.ElapsedMilliseconds + EsperaMuestraReaperturaMs;
         while (!Cancelada && !ReaperturaPendiente())
         {
             if (probando && reloj.ElapsedMilliseconds >= plazoPrueba)
@@ -325,6 +338,11 @@ sealed class ConexionPlaca
             int leidos;
             try { leidos = s.Read(bloque, 0, bloque.Length); }
             catch (TimeoutException) { continue; }
+            if (leidos == 0)
+            {
+                FalloSerie("fin del flujo serie");
+                return;
+            }
             for (int i = 0; i < leidos; i++)
             {
                 byte b = bloque[i];
@@ -332,13 +350,40 @@ sealed class ConexionPlaca
                 {
                     if ((longitud == 21 || (longitud == 22 && linea[21] == '\r')) && linea[0] == 'S')
                         ProcesarMuestra(linea);
-                    else Interlocked.Increment(ref cInvalidas);
+                    else
+                    {
+                        Interlocked.Increment(ref cInvalidas);
+                        if (longitud > 0 && linea[0] != 'S')
+                            RegistrarLineaPlaca(linea, Math.Min(longitud, linea.Length));
+                    }
                     longitud = 0;
                 }
                 else if (longitud < linea.Length) linea[longitud++] = b;
                 else longitud = linea.Length + 1;
             }
         }
+    }
+
+    void RegistrarLineaPlaca(byte[] linea, int longitud)
+    {
+        long ahora = reloj.ElapsedMilliseconds;
+        if (lineasRegistradas.Count == LimiteLineasPorMinuto)
+        {
+            if (ahora - lineasRegistradas.Peek() < 60000) return;
+            lineasRegistradas.Dequeue();
+        }
+        char[] texto = Encoding.UTF8.GetString(linea, 0, longitud).ToCharArray();
+        for (int i = 0; i < texto.Length; i++)
+        {
+            UnicodeCategory categoria = char.GetUnicodeCategory(texto[i]);
+            if (categoria == UnicodeCategory.Control || categoria == UnicodeCategory.Format ||
+                categoria == UnicodeCategory.LineSeparator || categoria == UnicodeCategory.ParagraphSeparator)
+                texto[i] = ' ';
+        }
+        string mensaje = new string(texto).Trim();
+        if (mensaje.Length == 0) return;
+        lineasRegistradas.Enqueue(ahora);
+        detalle("la placa dice: " + mensaje);
     }
 
     void ProcesarMuestra(byte[] linea)
@@ -380,6 +425,7 @@ sealed class ConexionPlaca
             Metricas.Maximo(ref maxHueco, (int)(ahora - ultimoValido));
             ultimoValido = ahora;
             ultimo = muestra;
+            recibioMuestra = true;
             Interlocked.Increment(ref cValidas);
         }
     }
@@ -405,6 +451,11 @@ sealed class ConexionPlaca
         {
             if (Cancelada) return true;
             long ahora = reloj.ElapsedMilliseconds;
+            if (!recibioMuestra && !avisoFirmware && ahora - ultimoValido >= SilencioMs)
+            {
+                avisoFirmware = true;
+                log("La micro:bit de " + puerto + " no manda datos. Graba en ella scratch-cable-microbit.hex.");
+            }
             if (inicioGracia < 0 && ahora - ultimoValido >= SilencioMs)
                 FalloSerie("más de 3 s sin muestra válida");
             if (inicioGracia >= 0 && ahora - inicioGracia >= GraciaMs)

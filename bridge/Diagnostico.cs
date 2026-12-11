@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.IO.Compression;
 using System.Management;
@@ -138,26 +139,48 @@ static class Diagnostico
     static void EscribirDisco(StreamWriter fichero)
     {
         if (fichero == null) return;
+        Stopwatch reloj = Stopwatch.StartNew();
+        long proximaRotacion = 0;
         try
         {
             while (true)
             {
                 string[] lote = disco.Lote();
                 if (lote == null) { if (saliendo) return; continue; }
-                if (fichero.BaseStream.Length >= MaxBytes)
+                if (reloj.ElapsedMilliseconds >= proximaRotacion && fichero.BaseStream.Length >= MaxBytes)
                 {
-                    fichero.Dispose();
-                    string anterior = RutaAnterior(RutaLog);
-                    if (File.Exists(anterior)) File.Replace(RutaLog, anterior, null);
-                    else File.Move(RutaLog, anterior);
-                    fichero = AbrirLog(RutaLog);
+                    try
+                    {
+                        fichero.Dispose();
+                        string anterior = RutaAnterior(RutaLog);
+                        if (File.Exists(anterior)) File.Replace(RutaLog, anterior, null);
+                        else File.Move(RutaLog, anterior);
+                    }
+                    catch (IOException e) { pantalla.Agregar("No se pudo rotar el registro: " + e.Message); }
+                    catch (UnauthorizedAccessException e) { pantalla.Agregar("No se pudo rotar el registro: " + e.Message); }
+                    fichero = ReabrirRegistro();
+                    if (fichero == null) return;
+                    proximaRotacion = reloj.ElapsedMilliseconds + 5000;
                 }
                 foreach (string linea in lote) fichero.WriteLine(linea);
                 fichero.Flush();
             }
         }
         catch (Exception e) { pantalla.Agregar("Se interrumpió el registro a disco: " + e.Message); }
-        finally { try { fichero.Dispose(); } catch { } }
+        finally { try { if (fichero != null) fichero.Dispose(); } catch { } }
+    }
+
+    static StreamWriter ReabrirRegistro()
+    {
+        do
+        {
+            try { return AbrirLog(RutaLog); }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+            if (saliendo) break;
+            Thread.Sleep(1000);
+        } while (!saliendo);
+        return null;
     }
 
     static void EscribirPantalla()
@@ -230,7 +253,7 @@ static class Diagnostico
     {
         string escritorio = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
         if (string.IsNullOrEmpty(escritorio)) throw new IOException("Windows no indicó una carpeta de Escritorio.");
-        string rutaZip = Path.Combine(escritorio, "ScratchCable-diagnostico-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".zip");
+        string baseZip = Path.Combine(escritorio, "ScratchCable-diagnostico-" + DateTime.Now.ToString("yyyyMMdd-HHmmss"));
         string provisional = Path.Combine(escritorio, "ScratchCable-" + Guid.NewGuid().ToString("N") + ".tmp");
         try
         {
@@ -270,8 +293,19 @@ static class Diagnostico
                 using (StreamWriter sistema = new StreamWriter(zip.CreateEntry("sistema.txt").Open(), Utf8))
                     sistema.Write(info.ToString());
             }
-            File.Move(provisional, rutaZip);
-            return rutaZip;
+            for (int numero = 1; ; numero++)
+            {
+                string rutaZip = baseZip + (numero == 1 ? "" : "-" + numero) + ".zip";
+                try
+                {
+                    File.Move(provisional, rutaZip);
+                    return rutaZip;
+                }
+                catch (IOException)
+                {
+                    if (!File.Exists(rutaZip)) throw;
+                }
+            }
         }
         finally
         {

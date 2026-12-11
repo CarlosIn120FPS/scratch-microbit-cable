@@ -71,7 +71,15 @@ static class Program
         Diagnostico.Log("Esperando a Scratch...");
         while (true)
         {
-            TcpClient cliente = servidor.AcceptTcpClient();
+            TcpClient cliente = null;
+            try { cliente = servidor.AcceptTcpClient(); }
+            catch (SocketException e) { Diagnostico.Log("Aviso al aceptar una conexión de Scratch: " + e.SocketErrorCode + "."); }
+            catch (IOException e) { Diagnostico.Log("Aviso al aceptar una conexión de Scratch: " + e.Message); }
+            if (cliente == null)
+            {
+                Thread.Sleep(200);
+                continue;
+            }
             Iniciar(delegate { new Sesion(cliente).Ejecutar(); });
         }
     }
@@ -109,7 +117,7 @@ sealed class Sesion
     const int ServicioId = 61445;
     const string CaracRx = "5261da01-fa7e-42ab-850b-7c80220097cc";
     const int LimiteMensaje = 1048576;
-    const int PlazoRedMs = 2000;
+    internal const int PlazoRedMs = 2000;
     const int PlazoHandshakeMs = 3000;
 
     static int contadorSesiones;
@@ -418,6 +426,7 @@ sealed class Sesion
                 Conectar(id, p.ContainsKey("peripheralId") ? p["peripheralId"] as string : null);
                 break;
             case "read":
+                D("de Scratch: read");
                 Responder(id, new Dictionary<string, object>
                 {
                     { "message", Convert.ToBase64String(actual == null ? Ceros : actual.Ultimo) },
@@ -428,10 +437,12 @@ sealed class Sesion
                     actual.Suscrita = true;
                 break;
             case "startNotifications":
+                D("de Scratch: startNotifications");
                 Responder(id, null);
                 if (actual != null) actual.Suscrita = true;
                 break;
             case "stopNotifications":
+                D("de Scratch: stopNotifications");
                 if (actual != null) actual.Suscrita = false;
                 Responder(id, null);
                 break;
@@ -447,6 +458,7 @@ sealed class Sesion
                 Responder(id, datos == null ? 0 : datos.Length);
                 break;
             case "getServices":
+                D("de Scratch: getServices");
                 Responder(id, new object[] { ServicioId });
                 break;
             default:
@@ -509,8 +521,9 @@ sealed class Sesion
 
     string AbrirPlaca(string puerto)
     {
-        if (Program.Simular ? puerto != Program.PlacaSimulada : !Regex.IsMatch(puerto ?? "", @"\ACOM[0-9]{1,5}\z"))
-            return "Identificador de micro:bit inválido.";
+        bool valido = Program.Simular ? puerto == Program.PlacaSimulada : Regex.IsMatch(puerto ?? "", @"\ACOM[0-9]{1,5}\z");
+        D("de Scratch: connect " + (valido ? puerto : "(identificador inválido)"));
+        if (!valido) return "Identificador de micro:bit inválido.";
         ConexionPlaca anterior = placa;
         if (anterior != null)
         {
@@ -530,6 +543,8 @@ sealed class Sesion
         if (error != null)
         {
             nueva.Cancelar();
+            placa = null;
+            if (!nueva.EsperarFin(500)) D("[g" + turno + "] El controlador de " + puerto + " sigue cerrándose.");
             return error;
         }
         L("[g" + turno + "] Conectada la micro:bit (" + nueva.Nombre + ").");
@@ -553,7 +568,7 @@ sealed class Sesion
             D("cada 2 s: de Scratch " + Interlocked.Exchange(ref cDeScratch, 0) +
                 ", envío más lento " + Interlocked.Exchange(ref maxEnvioMs, 0) + " ms (" +
                 Interlocked.Exchange(ref cEnviosLentos, 0) + " lentos), " +
-                (actual == null ? "sin placa" : actual.Resumen()));
+                (actual == null || actual.Cancelada ? "sin placa" : actual.Resumen()));
         }
     }
 }
