@@ -26,6 +26,7 @@ RAD = 57.29578        # grados por radian
 HOLD = 400            # ms que se mantiene activo un gesto
 MOVE_UMBRAL = 350     # cambio de aceleracion (mg) que cuenta como "movido"
 PERIODO = 40          # ms entre envios (25 por segundo)
+SONDEO_UART = 5       # ms entre lecturas para vaciar el pequeno bufer RX
 # Signos para que derecha/izquierda/delante/atras coincidan con el firmware oficial
 SIGNO_X = 1
 SIGNO_Y = 1
@@ -71,8 +72,9 @@ display.show(Image.YES)
 sleep(600)
 display.clear()
 
-def paso():
-    global shake_t, jump_t, move_t, ultimo, buf, rep_x, rep_y
+
+def muestrear():
+    global shake_t, jump_t, move_t, ultimo, rep_x, rep_y
     ahora = running_time()
 
     if accelerometer.was_gesture('shake'):
@@ -108,6 +110,9 @@ def paso():
         button_a.is_pressed(), button_b.is_pressed(),
         pin0.is_touched(), pin1.is_touched(), pin2.is_touched(), g))
 
+
+def leer_ordenes():
+    global buf
     datos = uart.read()
     if datos:
         buf += datos
@@ -118,9 +123,18 @@ def paso():
             buf = b''
 
 
+ultima_muestra = -PERIODO
 while True:
+    ahora = running_time()
+    if ahora < ultima_muestra or ahora - ultima_muestra >= PERIODO:
+        ultima_muestra = ahora
+        try:
+            muestrear()
+        except Exception:
+            pass  # un fallo de sensores no impide leer las ordenes
+
     try:
-        paso()
+        leer_ordenes()
     except Exception:
-        buf = b''  # nunca dejar de mandar datos por un error
-    sleep(PERIODO)
+        buf = b''  # un fallo de pantalla/UART no impide muestrear
+    sleep(SONDEO_UART)
