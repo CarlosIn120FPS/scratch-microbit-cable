@@ -1,5 +1,13 @@
 # Cambios
 
+## v1.3 (11-12-2026)
+- Una escritura fallida ya no corta Scratch. Hasta cuatro órdenes esperan en cola y, si llegan más, se descarta la más antigua.
+- Si la placa falla o pasan 3 segundos sin datos válidos, el puente reabre el mismo COM aproximadamente una vez por segundo. Durante unos 30 segundos sigue enviando la última muestra o ceros si aún no llegó ninguna. Si la placa sigue sin responder, el registro explica el corte.
+- Las conexiones de Scratch tienen plazos de negociación y envío. El registro distingue el cierre de Scratch, el fin de TCP, un envío bloqueado y un fallo definitivo de la placa.
+- Se desactiva la edición rápida de la ventana negra. La consola y el archivo se escriben en segundo plano. El registro de Documentos incluye los tiempos y resultados de las órdenes de pantalla sin guardar el texto.
+- Pulsa D para crear en el Escritorio un ZIP con el registro y los datos de diagnóstico. Abre `ScratchCable-simulado.cmd` para probar Scratch sin placa.
+- El firmware consulta más a menudo el puerto USB para que las órdenes tengan menos tiempo para acumularse.
+
 ## v1.2 (11-12-2026) — primera versión publicada en GitHub
 - Registro de diagnóstico `ScratchCable-log.txt` (junto al .exe o en %TEMP%): sistema, navegador u origen, peticiones de Scratch, resumen cada 2 s (datos por segundo, mayor hueco, envíos lentos), lo que imprime la placa y el motivo de cada corte. Tope de 20 MB.
 

@@ -4,10 +4,14 @@ SCRATCH + MICRO:BIT POR CABLE USB (sin Bluetooth)
 Sirve para usar la extension "micro:bit" de Scratch en ordenadores SIN Bluetooth.
 No se instala nada y no pide administrador. Vale para micro:bit V1 y V2.
 
+Antes de abrir el programa, haz clic derecho sobre el ZIP y pulsa "Extraer todo".
+Abre los ficheros desde la carpeta que se ha extraido.
+
 Ficheros:
   - scratch-cable-microbit.hex  -> el programa que va DENTRO de la micro:bit (V1 y V2)
     (scratch-cable-microbit-V2.hex es lo mismo solo para V2, por si el otro diera FAIL.TXT)
   - ScratchCable.exe            -> el programa que va en el ORDENADOR
+  - ScratchCable-simulado.cmd   -> abre el puente para probar SIN placa
 
 
 1) PREPARAR LA MICRO:BIT (una sola vez por placa)
@@ -20,18 +24,31 @@ Ficheros:
 2) CADA VEZ QUE SE USE
    - Conecta la micro:bit por USB.
    - Abre ScratchCable.exe y deja la ventana abierta (se puede minimizar).
+     No hace falta pinchar dentro de la ventana negra.
    - Abre Scratch (el de escritorio o scratch.mit.edu en el navegador).
    - Anade la extension micro:bit y pulsa "Conectar".
      Sale "micro:bit por cable (COMx)" -> pulsa Conectar.
 
-PROBLEMAS
-   - Si va lento o se desconecta: ScratchCable guarda todo en ScratchCable-log.txt,
-     junto al .exe (o en la carpeta temporal si ahi no puede). Envia ese fichero.
-   - "El puerto 20111 ya esta en uso": hay abierto Scratch Link (el del Bluetooth)
+SI SE CORTA O VA LENTO
+   - Vuelve a la ventana negra con Alt+Tab y pulsa D. Envia el ZIP
+     ScratchCable-diagnostico-AAAAMMDD-HHMMSS.zip que aparece en el Escritorio.
+   - El registro esta en Documentos > ScratchCable > ScratchCable-log.txt.
+     Si se usa otra carpeta, la ruta aparece junto a "Registro" en la ventana.
+
+PROBAR SIN PLACA
+   - Cierra ScratchCable.exe y abre ScratchCable-simulado.cmd con doble clic.
+   - En Scratch, conecta con "micro:bit simulada" y prueba el proyecto.
+     La inclinacion cambia y el boton A se pulsa cada pocos segundos.
+   - Si el corte tambien aparece sin placa, revisa el PC o Scratch.
+     Si solo pasa con placa, comprueba el cable, el puerto USB y la micro:bit.
+
+OTROS PROBLEMAS
+   - "ERROR al escuchar en el puerto 20111": puede estar abierto Scratch Link (el del Bluetooth)
      u otro ScratchCable. Cierralo (icono junto al reloj -> Salir) y abre ScratchCable otra vez.
    - Windows avisa "Windows protegio su PC" (pasa si el .exe se descarga de Internet):
      "Mas informacion" -> "Ejecutar de todas formas". Copiandolo con un pendrive no suele salir.
-   - "No manda datos": la placa no tiene scratch-cable-microbit.hex. Grabalo (paso 1).
+   - Si la placa nunca manda datos, comprueba el cable y que tenga grabado
+     scratch-cable-microbit.hex (paso 1).
    - No sale ninguna micro:bit: prueba otro cable (algunos solo cargan y no pasan datos)
      u otro puerto USB.
    - Solo un programa puede usar la placa a la vez: cierra MakeCode u otras pestanas de Scratch.
