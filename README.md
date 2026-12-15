@@ -10,9 +10,9 @@ Permite usar la extensión **micro:bit** de Scratch sin Bluetooth, en PCs donde 
 
 ## Si falla, pulsa D
 
-Cambia a la ventana negra de ScratchCable con **Alt+Tab** y pulsa **D**. Envía a quien te ayude el archivo **ScratchCable-diagnostico-AAAAMMDD-HHMMSS.zip** que aparece en el Escritorio. Dentro van el registro, la versión de Windows y de ScratchCable, la ruta del programa, los puertos de micro:bit detectados y el `DETAILS.TXT` de cada unidad MICROBIT conectada.
+No hay que hacer nada: desde que se abre hasta que se cierra, ScratchCable guarda solo todo en la carpeta **`registros`**, junto al `.exe`. Ahí quedan el registro (`ScratchCable-log.txt`), `sistema.txt` (Windows, versión, puertos de micro:bit) y el `DETAILS.TXT` de cada micro:bit conectada. Al terminar, copia la **carpeta entera** de ScratchCable a un pendrive y mándala.
 
-El registro habitual está en **Documentos → ScratchCable → ScratchCable-log.txt**. Si Windows impide escribir ahí, la ventana indica la ruta usada junto al ejecutable o en `%TEMP%`. Durante la clase basta con dejar la ventana abierta o minimizarla. No hace falta pinchar dentro.
+Opcional: en la ventana negra (**Alt+Tab**), la tecla **D** crea un ZIP con todo dentro de `registros`. Si la carpeta del programa no deja escribir, la ventana indica en la línea «Registro» la ruta usada (Documentos\ScratchCable o `%TEMP%`). Durante la clase basta con dejar la ventana abierta o minimizarla; no hace falta pinchar dentro.
 
 ## Probar sin placa
 

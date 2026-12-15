@@ -96,9 +96,10 @@ static class Diagnostico
 
     static IEnumerable<string> RutasLog()
     {
+        // Primero dentro de la carpeta del programa: así basta con copiar esa carpeta para llevarse todo.
+        yield return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "registros", NombreLog);
         string docs = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
         if (!string.IsNullOrEmpty(docs)) yield return Path.Combine(docs, "ScratchCable", NombreLog);
-        yield return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, NombreLog);
         yield return Path.Combine(Path.GetTempPath(), NombreLog);
     }
 
@@ -249,23 +250,61 @@ static class Diagnostico
         }
     }
 
+    static string Ficha(string rutaLog)
+    {
+        StringBuilder info = new StringBuilder();
+        info.AppendLine("Fecha: " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
+        info.AppendLine("Windows: " + VersionWindows());
+        info.AppendLine("Equipo: " + Environment.ProcessorCount + " hilos, .NET " + Environment.Version);
+        info.AppendLine("ScratchCable: " + Program.Version + (Program.Simular ? " (modo simulado)" : ""));
+        List<string> placas = Microbits.Buscar();
+        info.AppendLine("Puertos COM de micro:bit: " + (placas.Count == 0 ? "ninguno" : string.Join(", ", placas)));
+        info.AppendLine("Ejecutable: " + typeof(Program).Assembly.Location);
+        info.AppendLine("Registro: " + (rutaLog ?? "no disponible"));
+        return info.ToString();
+    }
+
+    // Deja en la carpeta del registro una ficha del sistema y el DETAILS.TXT de cada micro:bit,
+    // sin que nadie tenga que pulsar nada. Se llama al arrancar y al conectar una placa.
+    public static void GuardarFicha(string motivo)
+    {
+        string carpeta = RutaLog == null ? null : Path.GetDirectoryName(RutaLog);
+        if (carpeta == null) return;
+        try
+        {
+            File.WriteAllText(Path.Combine(carpeta, "sistema.txt"), "Motivo: " + motivo + Environment.NewLine + Ficha(RutaLog), Utf8);
+            foreach (DriveInfo unidad in DriveInfo.GetDrives())
+            {
+                try
+                {
+                    if (unidad.DriveType != DriveType.Removable && unidad.DriveType != DriveType.Fixed) continue;
+                    if (!unidad.IsReady || !unidad.VolumeLabel.Equals("MICROBIT", StringComparison.OrdinalIgnoreCase)) continue;
+                    string detalles = Path.Combine(unidad.RootDirectory.FullName, "DETAILS.TXT");
+                    if (File.Exists(detalles))
+                    {
+                        File.Copy(detalles, Path.Combine(carpeta, "MICROBIT-" + unidad.Name[0] + "-DETAILS.TXT"), true);
+                        Detalle("Copiado DETAILS.TXT de la unidad " + unidad.Name + " a la carpeta de registros.");
+                    }
+                }
+                catch (Exception e) { Detalle("No pude copiar DETAILS.TXT de " + unidad.Name + ": " + e.Message); }
+            }
+        }
+        catch (Exception e) { Detalle("No pude guardar la ficha del sistema: " + e.Message); }
+    }
+
     public static string CrearZip(string rutaLog)
     {
-        string escritorio = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
-        if (string.IsNullOrEmpty(escritorio)) throw new IOException("Windows no indicó una carpeta de Escritorio.");
+        // El zip se queda junto al registro (carpeta registros del programa); si no hay registro, en el Escritorio.
+        string escritorio = rutaLog != null ? Path.GetDirectoryName(rutaLog)
+            : Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+        if (string.IsNullOrEmpty(escritorio)) throw new IOException("Windows no indicó una carpeta para el diagnóstico.");
         string baseZip = Path.Combine(escritorio, "ScratchCable-diagnostico-" + DateTime.Now.ToString("yyyyMMdd-HHmmss"));
         string provisional = Path.Combine(escritorio, "ScratchCable-" + Guid.NewGuid().ToString("N") + ".tmp");
         try
         {
             using (ZipArchive zip = ZipFile.Open(provisional, ZipArchiveMode.Create))
             {
-                StringBuilder info = new StringBuilder();
-                info.AppendLine("Windows: " + VersionWindows());
-                info.AppendLine("ScratchCable: " + Program.Version + (Program.Simular ? " (modo simulado)" : ""));
-                List<string> placas = Microbits.Buscar();
-                info.AppendLine("Puertos COM de micro:bit: " + (placas.Count == 0 ? "ninguno" : string.Join(", ", placas)));
-                info.AppendLine("Ejecutable: " + typeof(Program).Assembly.Location);
-                info.AppendLine("Registro: " + (rutaLog ?? "no disponible"));
+                StringBuilder info = new StringBuilder(Ficha(rutaLog));
                 if (rutaLog != null)
                 {
                     try { AñadirArchivo(zip, rutaLog, NombreLog); }

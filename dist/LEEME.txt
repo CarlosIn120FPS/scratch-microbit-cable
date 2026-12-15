@@ -30,10 +30,16 @@ Ficheros:
      Sale "micro:bit por cable (COMx)" -> pulsa Conectar.
 
 SI SE CORTA O VA LENTO
-   - Vuelve a la ventana negra con Alt+Tab y pulsa D. Envia el ZIP
-     ScratchCable-diagnostico-AAAAMMDD-HHMMSS.zip que aparece en el Escritorio.
-   - El registro esta en Documentos > ScratchCable > ScratchCable-log.txt.
-     Si se usa otra carpeta, la ruta aparece junto a "Registro" en la ventana.
+   - No hay que hacer nada especial: todo se guarda SOLO, desde que se abre
+     hasta que se cierra, en la carpeta "registros" que aparece junto a
+     ScratchCable.exe (registro, datos del ordenador y de la micro:bit).
+   - Al acabar, cierra la ventana negra y copia la carpeta ENTERA de
+     ScratchCable (con "registros" dentro) a un pendrive. Esa carpeta es lo
+     que hay que mandar.
+   - Si quieres, pulsa D en la ventana negra (Alt+Tab para volver a ella):
+     crea un ZIP con todo dentro de "registros".
+   - Si la carpeta no deja escribir (por ejemplo, abierto desde un sitio de
+     solo lectura), la ventana dice donde lo guarda en la linea "Registro".
 
 PROBAR SIN PLACA
    - Cierra ScratchCable.exe y abre ScratchCable-simulado.cmd con doble clic.

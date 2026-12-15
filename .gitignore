@@ -4,3 +4,5 @@ dist/*.exe
 dist/*.hex
 *.zip
 ScratchCable-log*.txt
+registros/
+dist/registros/

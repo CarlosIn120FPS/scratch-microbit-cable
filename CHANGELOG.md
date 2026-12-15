@@ -1,5 +1,9 @@
 # Cambios
 
+## v1.3.1 (15-12-2026)
+- Todo se registra solo dentro de la carpeta del programa, en `registros` (registro, `sistema.txt` y el `DETAILS.TXT` de cada micro:bit, que se copian al arrancar y al conectar). Basta con copiar la carpeta de ScratchCable para llevarse el diagnóstico. Si no se puede escribir ahí, va a Documentos\ScratchCable y si no a %TEMP%.
+- El ZIP de la tecla D se guarda también en `registros`, no en el Escritorio.
+
 ## v1.3 (11-12-2026)
 - Una escritura fallida ya no corta Scratch. Hasta cuatro órdenes esperan en cola y, si llegan más, se descarta la más antigua.
 - Si la placa falla o pasan 3 segundos sin datos válidos, el puente intenta reabrir el mismo COM y deja tiempo para que arranque la placa. Durante unos 30 segundos sigue enviando la última muestra o ceros si aún no llegó ninguna. Si no llega la primera muestra en 3 segundos, la consola indica qué archivo grabar. Si la placa sigue sin responder, el registro explica el corte.

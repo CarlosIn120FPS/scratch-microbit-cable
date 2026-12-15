@@ -15,7 +15,7 @@ using System.Web.Script.Serialization;
 static class Program
 {
     const int Puerto = 20111;
-    public const string Version = "1.3";
+    public const string Version = "1.3.1";
     public const string PlacaSimulada = "simulada";
     public static bool Simular { get; private set; }
 
@@ -44,7 +44,8 @@ static class Program
         Diagnostico.Log("Deja esta ventana abierta mientras usas Scratch.");
         Diagnostico.Log("En Scratch: extensión micro:bit → Conectar.");
         Diagnostico.Log("Registro: " + (Diagnostico.RutaLog ?? "no se pudo abrir un archivo de registro"));
-        Diagnostico.Log("Si algo falla, pulsa D y manda el zip que aparece en el Escritorio");
+        Diagnostico.Log("Todo se guarda solo en la carpeta 'registros'. Para mandarlo, copia la carpeta entera de ScratchCable.");
+        Iniciar(delegate { Diagnostico.GuardarFicha("arranque"); });
         Diagnostico.Detalle(modoConsola);
         Diagnostico.Detalle("Sistema: " + Environment.OSVersion + ", .NET " + Environment.Version);
 
@@ -548,6 +549,7 @@ sealed class Sesion
             return error;
         }
         L("[g" + turno + "] Conectada la micro:bit (" + nueva.Nombre + ").");
+        Program.Iniciar(delegate { Diagnostico.GuardarFicha("conectada " + nueva.Nombre); });
         return null;
     }
 
