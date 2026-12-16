@@ -1,25 +1,89 @@
 # Scratch + micro:bit por cable USB
 
-Permite usar la extensión **micro:bit** de Scratch sin Bluetooth, en PCs donde no se puede instalar nada ni hay permisos de administrador.
+Permite usar la extensión **micro:bit** de Scratch **sin Bluetooth**, conectando la placa con el cable USB. Está pensado para los ordenadores del instituto: **no se instala nada y no pide permisos de administrador**.
 
-## Descargar y usar
+> Esta parte de arriba es para quien lo va a usar en clase. La parte técnica empieza en [Cómo funciona](#cómo-funciona).
 
-1. Ve a **[Releases](../../releases/latest)** y descarga `ScratchCable-microbit.zip`.
-2. Haz clic derecho en el zip → **Extraer todo** (no lo abras con doble clic sin extraer).
-3. Sigue [`dist/LEEME.txt`](dist/LEEME.txt): grabar el `.hex` en la micro:bit una vez y abrir `ScratchCable.exe` antes de Scratch.
+## 1. Descargar
 
-## Si falla, pulsa D
+1. Entra en **[la última versión](../../releases/latest)** y, en el apartado *Assets*, pulsa **`ScratchCable-microbit.zip`** para descargarlo.
+2. Ve a la carpeta Descargas, haz **clic derecho** sobre el zip y pulsa **Extraer todo** → **Extraer**.
+   No abras los ficheros desde dentro del zip sin extraer: el programa funcionaría, pero no podría guardar su registro donde toca.
+3. Sale una carpeta llamada **`ScratchCable`**. Esa carpeta es todo el programa: se puede copiar a un pendrive o a otro ordenador.
 
-No hay que hacer nada: desde que se abre hasta que se cierra, ScratchCable guarda solo todo en la carpeta **`registros`**, junto al `.exe`. Ahí quedan el registro (`ScratchCable-log.txt`), `sistema.txt` (Windows, versión, puertos de micro:bit) y el `DETAILS.TXT` de cada micro:bit conectada. Al terminar, copia la **carpeta entera** de ScratchCable a un pendrive y mándala.
+Dentro hay:
 
-Opcional: en la ventana negra (**Alt+Tab**), la tecla **D** crea un ZIP con todo dentro de `registros`. Si la carpeta del programa no deja escribir, la ventana indica en la línea «Registro» la ruta usada (Documentos\ScratchCable o `%TEMP%`). Durante la clase basta con dejar la ventana abierta o minimizarla; no hace falta pinchar dentro.
+| Fichero | Para qué sirve |
+|---|---|
+| `ScratchCable.exe` | El programa del ordenador. Se abre antes de Scratch. |
+| `scratch-cable-microbit.hex` | El programa que va **dentro** de la micro:bit (se graba una sola vez por placa). |
+| `scratch-cable-microbit-V2.hex` | Lo mismo, solo para micro:bit V2, por si el anterior diera error (`FAIL.TXT`). |
+| `ScratchCable-simulado.cmd` | Para probar Scratch **sin placa** (ver el punto 4). |
+| `LEEME.txt` | Estas mismas instrucciones, resumidas. |
 
-## Probar sin placa
+## 2. Preparar la micro:bit (una sola vez por placa)
 
-1. Cierra la copia normal de ScratchCable si está abierta.
-2. En la carpeta que salió de **Extraer todo**, abre **ScratchCable-simulado.cmd**.
-3. En Scratch, conecta la extensión micro:bit a **micro:bit simulada** y prueba el proyecto. Scratch recibe inclinación variable y pulsaciones del botón A. Las órdenes de pantalla quedan registradas.
-4. Si el mismo corte ocurre sin placa, prueba el PC o Scratch. Si ocurre solo con la placa, comprueba el cable, el puerto USB y la micro:bit.
+1. Conecta la micro:bit por USB. Aparece una unidad llamada **MICROBIT**, como si fuera un pendrive.
+2. Arrastra **`scratch-cable-microbit.hex`** a esa unidad.
+3. La luz de atrás parpadea unos segundos y, al acabar, la pantalla de la placa muestra un ✔.
+
+Si la placa tenía el programa oficial de Scratch para Bluetooth, este lo sustituye. Para volver al Bluetooth, basta con grabar otra vez el hex oficial.
+
+## 3. Usarlo en clase
+
+1. Conecta la micro:bit por USB.
+2. Abre **`ScratchCable.exe`** (doble clic). Sale una ventana negra: **déjala abierta** (se puede minimizar, no hace falta tocar nada en ella).
+   - La primera vez en un ordenador puede tardar unos segundos en aparecer, porque el antivirus lo revisa. Espera y no lo abras dos veces.
+   - Si sale el aviso azul «Windows protegió su PC», pulsa **Más información → Ejecutar de todas formas**.
+3. Abre **Scratch** (el de escritorio), añade la extensión **micro:bit** y pulsa **Conectar**.
+4. Aparece «**micro:bit por cable (COMx)**»: pulsa **Conectar**. Ya se puede usar como siempre.
+5. Al terminar, cierra Scratch y la ventana negra.
+
+**Problemas frecuentes**
+
+- *«El puerto 20111 ya está en uso»*: está abierto Scratch Link (el del Bluetooth) u otro ScratchCable. Ciérralo (icono junto al reloj → Salir) y vuelve a abrir ScratchCable.
+- *La ventana dice que la micro:bit no manda datos*: la placa no tiene el programa. Repite el punto 2.
+- *No aparece ninguna micro:bit*: prueba otro cable (algunos solo cargan y no pasan datos) u otro puerto USB.
+- Solo un programa puede usar la placa a la vez: cierra MakeCode u otras ventanas de Scratch.
+
+## 4. Probar sin placa
+
+Sirve para saber si un problema viene del ordenador o de la placa.
+
+1. Cierra `ScratchCable.exe` si está abierto.
+2. Abre **`ScratchCable-simulado.cmd`**.
+3. En Scratch, conecta la extensión micro:bit a «**micro:bit simulada**». Scratch recibe una inclinación que va cambiando y pulsaciones del botón A.
+
+Si se corta igual sin placa, el problema está en el ordenador o en Scratch. Si solo pasa con la placa, mira el cable, el puerto USB o la micro:bit.
+
+## 5. Si algo falla: qué mandar
+
+**No hay que hacer nada especial.** Desde que se abre hasta que se cierra, ScratchCable guarda solo lo que pasa en la carpeta **`registros`**, dentro de la carpeta `ScratchCable`:
+
+| Fichero en `registros` | Qué es |
+|---|---|
+| `ScratchCable-log.txt` | El registro: cada conexión, cada corte y su motivo. **Es el importante.** |
+| `sistema.txt` | Versión de Windows y del programa, y el puerto de la micro:bit. |
+| `MICROBIT-X-DETAILS.TXT` | La ficha de la micro:bit que estaba conectada. |
+
+Si la carpeta no deja escribir, la ventana negra indica en la línea «Registro» dónde lo ha guardado.
+
+Opcional: en la ventana negra (vuelve a ella con **Alt+Tab**) la tecla **D** crea un zip con todo eso dentro de `registros`.
+
+### Cómo avisar con una «issue» de GitHub
+
+Hace falta una cuenta de GitHub (es gratis). Si no tienes, basta con pasarle la carpeta `registros` (o la carpeta `ScratchCable` entera) al autor por correo o en un pendrive.
+
+1. **Cierra la ventana negra** primero, para que el registro quede completo.
+2. Entra en **[Issues → New issue](../../issues/new/choose)** y elige **«Informe de prueba»**.
+3. **Título:** dónde y con qué versión, por ejemplo `Prueba en INFO3, PC 12, v1.3.2`.
+4. Contesta las preguntas de la plantilla: qué Scratch (escritorio o web), qué pasó (se desconecta, va con retraso, no encuentra la placa…) y cuánto tardó en fallar.
+5. **Arrastra al cuadro de texto** los ficheros de la carpeta `registros`: `ScratchCable-log.txt`, `sistema.txt` y `MICROBIT-…-DETAILS.TXT` (o el zip de la tecla D). Espera a que terminen de subirse.
+6. Pulsa **Submit new issue**.
+
+Aunque todo vaya bien, el informe también sirve: así se sabe en qué ordenadores funciona.
+
+> El repositorio es público: los ficheros que subas los puede ver cualquiera. El registro no guarda textos de los alumnos, pero sí la ruta de la carpeta, que incluye el nombre de usuario de Windows. Si no quieres que se vea, mándalo por correo en vez de subirlo.
 
 ## Cómo funciona
 
@@ -62,5 +126,7 @@ También puedes ejecutar la primera prueba sin `--simular` con el puente normal 
 - 11-12-2026: probado también en Scratch Desktop 3.32.1 real: conecta («micro:bit por cable (COM7)»), no se cae y los bloques leen los sensores.
 - 11-12-2026, v1.1: solo se manda a Scratch el dato más reciente, al cambiar (como mucho cada 50 ms) y con un latido de 1 s; la inclinación va en grados enteros con margen. Es por el retraso y los cortes en el insti; la causa aún no está confirmada.
 - 11-12-2026, v1.2: registro de diagnóstico en `ScratchCable-log.txt` (junto al .exe o en %TEMP%), con sistema, navegador u origen, peticiones de Scratch, resumen cada 2 s (datos por segundo, mayor hueco, envíos lentos), lo que imprime la placa y el motivo de cada corte. Tope de 20 MB.
-- v1.3: el puente conserva la última muestra durante un corte USB breve, reintenta el mismo COM durante unos 30 s y mantiene la conexión de Scratch ante fallos de escritura. Hasta la primera muestra de una conexión nueva envía ceros. Una orden de pantalla puede perderse durante el corte o si se llena la cola.
-- Sin probar todavía: los signos de la inclinación (delante/atrás, izquierda/derecha); los umbrales de los gestos; las micro:bit V1; los PCs del insti (AppLocker, SmartScreen).
+- 11-12-2026, v1.3: el puente conserva la última muestra durante un corte USB breve, reintenta el mismo COM durante unos 30 s y mantiene la conexión de Scratch ante fallos de escritura. Hasta la primera muestra de una conexión nueva envía ceros. Una orden de pantalla puede perderse durante el corte o si se llena la cola.
+- 15-12-2026, v1.3.1: todo el diagnóstico se guarda solo en la carpeta `registros` del programa.
+- 16-12-2026: probada la v1.3.1 en el PC de la profesora (Windows 11 Education, Scratch Desktop 3.29.1, micro:bit V2): sin cortes, 22 datos por segundo, huecos de unos 50 ms. v1.3.2 arregla la copia repetida de `DETAILS.TXT`.
+- Sin probar todavía: una sesión larga en un PC de alumno; los signos de la inclinación (delante/atrás, izquierda/derecha); los umbrales de los gestos; las micro:bit V1.
