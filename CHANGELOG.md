@@ -1,6 +1,6 @@
 # Cambios
 
-## v1.3.2 (sin publicar)
+## v1.3.2 (16-12-2026)
 - Al volver a conectar la placa ya no falla la copia de `DETAILS.TXT` («Acceso denegado»): en la placa es de solo lectura y la copia heredaba el atributo.
 
 ## v1.3.1 (15-12-2026)
