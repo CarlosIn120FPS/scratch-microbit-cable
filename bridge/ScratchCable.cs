@@ -15,7 +15,7 @@ using System.Web.Script.Serialization;
 static class Program
 {
     const int Puerto = 20111;
-    public const string Version = "1.3.1";
+    public const string Version = "1.3.2";
     public const string PlacaSimulada = "simulada";
     public static bool Simular { get; private set; }
 

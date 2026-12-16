@@ -282,7 +282,12 @@ static class Diagnostico
                     string detalles = Path.Combine(unidad.RootDirectory.FullName, "DETAILS.TXT");
                     if (File.Exists(detalles))
                     {
-                        File.Copy(detalles, Path.Combine(carpeta, "MICROBIT-" + unidad.Name[0] + "-DETAILS.TXT"), true);
+                        // DETAILS.TXT es de solo lectura en la placa y la copia hereda el atributo:
+                        // hay que quitarlo para poder sobrescribirla al volver a conectar.
+                        string copia = Path.Combine(carpeta, "MICROBIT-" + unidad.Name[0] + "-DETAILS.TXT");
+                        if (File.Exists(copia)) File.SetAttributes(copia, FileAttributes.Normal);
+                        File.Copy(detalles, copia, true);
+                        File.SetAttributes(copia, FileAttributes.Normal);
                         Detalle("Copiado DETAILS.TXT de la unidad " + unidad.Name + " a la carpeta de registros.");
                     }
                 }

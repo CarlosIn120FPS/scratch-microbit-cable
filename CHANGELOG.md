@@ -1,5 +1,8 @@
 # Cambios
 
+## v1.3.2 (sin publicar)
+- Al volver a conectar la placa ya no falla la copia de `DETAILS.TXT` («Acceso denegado»): en la placa es de solo lectura y la copia heredaba el atributo.
+
 ## v1.3.1 (15-12-2026)
 - Todo se registra solo dentro de la carpeta del programa, en `registros` (registro, `sistema.txt` y el `DETAILS.TXT` de cada micro:bit, que se copian al arrancar y al conectar). Basta con copiar la carpeta de ScratchCable para llevarse el diagnóstico. Si no se puede escribir ahí, va a Documentos\ScratchCable y si no a %TEMP%.
 - El ZIP de la tecla D se guarda también en `registros`, no en el Escritorio.
